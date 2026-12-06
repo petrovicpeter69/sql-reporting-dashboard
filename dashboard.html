@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETL Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#f4f6f9;
+    padding:20px;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.cards{
+    display:flex;
+    gap:20px;
+    margin-bottom:30px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    min-width:220px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+}
+
+.card-value{
+    font-size:30px;
+    color:#0078d4;
+    font-weight:bold;
+}
+
+.chart-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+    margin-bottom:30px;
+}
+
+canvas{
+    max-height:500px;
+}
+</style>
+
+</head>
+<body>
+
+<h1>📊 ETL Dashboard</h1>
+
+<div class="cards">
+    <div class="card">
+        <div>Mesačné obdobia</div>
+        <div id="monthsCount" class="card-value">0</div>
+    </div>
+
+    <div class="card">
+        <div>Najvyšší obrat</div>
+        <div id="maxRevenue" class="card-value">0 €</div>
+    </div>
+</div>
+
+<div class="chart-box">
+    <h2>Mesačný obrat</h2>
+    <canvas id="monthlyChart"></canvas>
+</div>
+
+<script>
+
+async function loadDashboard()
+{
+    try
+    {
+        const response = await fetch("monthlysummary.json");
+
+        const data = await response.json();
+
+        console.log("JSON načítaný:", data);
+
+        document.getElementById("monthsCount").textContent =
+            data.length;
+
+        const values =
+            data.map(x => x.CelkovaSuma);
+
+        document.getElementById("maxRevenue").textContent =
+            Math.max(...values).toFixed(2) + " €";
+
+        new Chart(
+            document.getElementById("monthlyChart"),
+            {
+                type: "bar",
+                data:
+                {
+                    labels:
+                        data.map(x => x.Month),
+
+                    datasets:
+                    [{
+                        label: "Mesačný obrat",
+                        data:
+                            values,
+
+                        backgroundColor:
+                            "#0078d4"
+                    }]
+                }
+            }
+        );
+    }
+    catch(err)
+    {
+        console.error(err);
+        alert("CHYBA: " + err);
+    }
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
